@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<title>EduBot - Aprende jugando</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef5ff;color:#183153}
+header{background:#2563eb;color:white;padding:22px;text-align:center}
+header h1{margin:5px}
+main{max-width:600px;margin:auto;padding:16px}
+.welcome{background:white;padding:18px;border-radius:18px;margin-bottom:15px}
+.chat{height:48vh;min-height:280px;overflow:auto;background:white;border-radius:18px;padding:15px}
+.msg{padding:12px;margin:9px 0;border-radius:14px;max-width:90%;line-height:1.5}
+.bot{background:#e4efff}
+.user{background:#d9f8e5;margin-left:auto}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;padding:15px;border:2px solid #cbdaf0;border-radius:14px;font-size:16px}
+button{border:0;background:#2563eb;color:white;border-radius:14px;padding:14px;font-size:16px}
+.topics{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.topics button{font-size:13px;padding:10px}
+small{display:block;text-align:center;color:#64748b;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🤖 EduBot</h1>
+<p>¡Tu amigo para aprender!</p>
+</header>
+<main>
+<div class="welcome">
+<h3>¡Hola, explorador! 👋</h3>
+<p>Soy EduBot. Pregúntame lo que quieras aprender.</p>
+</div>
+<div class="topics">
+<button onclick="topic('Ayúdame con matemáticas')">➗ Matemáticas</button>
+<button onclick="topic('Quiero aprender ciencias')">🔬 Ciencias</button>
+<button onclick="topic('Ayúdame con español')">📚 Español</button>
+<button onclick="topic('Enséñame historia')">🌎 Historia</button>
+</div>
+<div class="chat" id="chat">
+<div class="msg bot">¡Hola! 😊 ¿En qué aventura de aprendizaje nos embarcamos hoy?</div>
+</div>
+<form id="form">
+<input id="question" placeholder="Escribe tu pregunta..." autocomplete="off" required>
+<button type="submit">Enviar ➤</button>
+</form>
+<small>EduBot · Aprende, pregunta y descubre.</small>
+</main>
+<script>
+const chat=document.getElementById('chat');
+const input=document.getElementById('question');
+
+function message(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+function topic(text){input.value=text;input.focus();}
+
+document.getElementById('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const q=input.value.trim();
+ if(!q)return;
+ message(q,'user');
+ input.value='';
+ const loading=document.createElement('div');
+ loading.className='msg bot';
+ loading.textContent='🤔 Estoy preparando tu respuesta...';
+ chat.appendChild(loading);
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:q})
+  });
+  if(!response.ok)throw new Error();
+  const data=await response.json();
+  loading.textContent=data.reply;
+ }catch(error){
+  loading.textContent='Todavía estamos preparando mi conexión inteligente. ¡Pronto podremos aprender juntos! 🚀';
+ }
+});
+</script>
+</body>
+</html>
